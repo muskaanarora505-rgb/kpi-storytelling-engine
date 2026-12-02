@@ -4,7 +4,7 @@
 This project answers all three automatically - and then writes a short,
 fact-checked explanation with a local LLM.
 
-![tests](https://github.com/muskaanarora505-rgb/kpi-storytelling-engine/actions/workflows/tests.yml/badge.svg)
+**Live demo:** https://muskaan-kpi-storytelling.streamlit.app/
 
 | | |
 |---|---|
