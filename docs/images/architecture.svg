@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1625" viewBox="0 0 1200 1625" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif">
+  <title>KPI Storytelling Engine - architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <style>
+      .title { font-size: 28px; font-weight: 700; fill: #111827; }
+      .subtitle { font-size: 15px; fill: #4b5563; }
+      .legend { font-size: 13px; fill: #374151; }
+      .colhead { font-size: 12px; font-weight: 700; fill: #6b7280; letter-spacing: 1.2px; }
+      .step-title { font-size: 17px; font-weight: 700; fill: #111827; }
+      .body { font-size: 13px; fill: #374151; }
+      .tag-code { font-size: 12.5px; font-weight: 600; fill: #1d5fae; }
+      .tag-llm { font-size: 12.5px; font-weight: 600; fill: #6a3fc0; }
+      .tag-check { font-size: 12.5px; font-weight: 600; fill: #23774a; }
+      .num { font-size: 14px; font-weight: 700; fill: #ffffff; }
+      .ex { font-size: 13px; fill: #1f2937; }
+      .ex-strong { font-weight: 700; }
+      .mono { font-family: Consolas, Menlo, monospace; font-size: 12.5px; fill: #1f2937; }
+      .divider-label { font-size: 11.5px; font-weight: 700; letter-spacing: 1px; }
+      .white { fill: #ffffff; }
+      .flow { stroke: #4b5563; stroke-width: 2; fill: none; }
+      .link { stroke: #9ca3af; stroke-width: 1.5; stroke-dasharray: 2 4; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Background (explicit, so it reads on dark GitHub too) -->
+  <rect width="1200" height="1625" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="30" y="48" class="title">KPI Storytelling Engine: how it works</text>
+  <text x="30" y="78" class="subtitle">Revenue moved. Is it real? Where did it happen? Why? Answered by code, then explained in plain English by a local LLM.</text>
+
+  <!-- Legend -->
+  <rect x="30" y="98" width="16" height="16" rx="3" fill="#fff6e5" stroke="#d48a00" stroke-width="1.5"/>
+  <text x="54" y="111" class="legend">Data in</text>
+  <rect x="140" y="98" width="16" height="16" rx="3" fill="#eaf2fd" stroke="#2a78d6" stroke-width="1.5"/>
+  <text x="164" y="111" class="legend">Code (deterministic)</text>
+  <rect x="320" y="98" width="16" height="16" rx="3" fill="#f3eefc" stroke="#7b4fd0" stroke-width="1.5"/>
+  <text x="344" y="111" class="legend">Local LLM</text>
+  <rect x="445" y="98" width="16" height="16" rx="3" fill="#eaf6ee" stroke="#2e8b57" stroke-width="1.5"/>
+  <text x="469" y="111" class="legend">Code check</text>
+  <rect x="565" y="98" width="16" height="16" rx="3" fill="#f3f4f6" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="589" y="111" class="legend">Fallback</text>
+  <rect x="670" y="98" width="16" height="16" rx="3" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="694" y="111" class="legend">Example output for one real day</text>
+
+  <!-- Example column header -->
+  <text x="720" y="142" class="colhead">EXAMPLE: SUNDAY 2025-09-07 (PLANTED DEMO DAY)</text>
+
+  <!-- ============ INPUT ============ -->
+  <rect x="200" y="150" width="480" height="64" rx="10" fill="#fff6e5" stroke="#d48a00" stroke-width="2"/>
+  <text x="222" y="177" class="step-title">Daily sales data (CSV)</text>
+  <text x="222" y="199" class="body">date · region · product · channel · revenue, for 2 years</text>
+  <rect x="720" y="150" width="450" height="64" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="177" class="ex">4 regions × 4 products × 3 channels = <tspan class="ex-strong">48 series</tspan></text>
+  <text x="738" y="199" class="ex">731 days · 35,088 rows</text>
+  <line x1="440" y1="214" x2="440" y2="276" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 1. CHECKER ============ -->
+  <rect x="200" y="280" width="480" height="86" rx="10" fill="#eaf2fd" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="226" cy="306" r="14" fill="#2a78d6"/><text x="226" y="311" class="num" text-anchor="middle">1</text>
+  <text x="250" y="312" class="step-title">Checker: is the data OK?</text>
+  <text x="222" y="337" class="body">Checks columns, missing days, negative or blank values.</text>
+  <text x="222" y="356" class="tag-code">Bad data stops the run loudly · pandas</text>
+  <line x1="680" y1="323" x2="720" y2="323" class="link"/>
+  <rect x="720" y="280" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="329" class="ex"><tspan class="ex-strong">✓ 0 errors, 0 warnings</tspan> · data is clean</text>
+  <line x1="440" y1="366" x2="440" y2="392" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 2. WATCHMAN ============ -->
+  <rect x="200" y="396" width="480" height="86" rx="10" fill="#eaf2fd" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="226" cy="422" r="14" fill="#2a78d6"/><text x="226" y="427" class="num" text-anchor="middle">2</text>
+  <text x="250" y="428" class="step-title">Watchman: is this day unusual?</text>
+  <text x="222" y="453" class="body">Expected = median of the same weekday over the last 4 weeks.</text>
+  <text x="222" y="472" class="tag-code">Robust z-score: flag if |z| ≥ 3 AND change ≥ 5% · on 12 series</text>
+  <line x1="680" y1="439" x2="720" y2="439" class="link"/>
+  <rect x="720" y="396" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="430" class="ex">Actual <tspan class="ex-strong">8.97M</tspan> vs expected <tspan class="ex-strong">12.31M</tspan> → <tspan class="ex-strong" fill="#c0392b">−27.1%</tspan></text>
+  <text x="738" y="456" class="ex">z = −17.0 (far beyond 3) → <tspan class="ex-strong">⚑ Critical anomaly</tspan></text>
+  <line x1="440" y1="482" x2="440" y2="508" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 3. DETECTIVE ============ -->
+  <rect x="200" y="512" width="480" height="86" rx="10" fill="#eaf2fd" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="226" cy="538" r="14" fill="#2a78d6"/><text x="226" y="543" class="num" text-anchor="middle">3</text>
+  <text x="250" y="544" class="step-title">Detective: where did the money go?</text>
+  <text x="222" y="569" class="body">Splits the change by region, product and channel.</text>
+  <text x="222" y="588" class="tag-code">Ranks by share of the total change (contribution %)</text>
+  <line x1="680" y1="555" x2="720" y2="555" class="link"/>
+  <rect x="720" y="512" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="546" class="ex"><tspan class="ex-strong">Retail 55%</tspan> · <tspan class="ex-strong">West 54%</tspan> · <tspan class="ex-strong">Product B 46%</tspan></text>
+  <text x="738" y="572" class="ex">of the drop, in the channel / region / product view</text>
+  <line x1="440" y1="598" x2="440" y2="624" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- Side input: business notes -->
+  <rect x="30" y="628" width="140" height="86" rx="10" fill="#fff6e5" stroke="#d48a00" stroke-width="2"/>
+  <text x="100" y="658" class="step-title" text-anchor="middle" font-size="15">Business notes</text>
+  <text x="100" y="679" class="body" text-anchor="middle">143 short texts</text>
+  <text x="100" y="698" class="body" text-anchor="middle">(delays, promos…)</text>
+  <line x1="170" y1="671" x2="196" y2="671" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 4. LIBRARIAN ============ -->
+  <rect x="200" y="628" width="480" height="86" rx="10" fill="#eaf2fd" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="226" cy="654" r="14" fill="#2a78d6"/><text x="226" y="659" class="num" text-anchor="middle">4</text>
+  <text x="250" y="660" class="step-title">Librarian: what happened in the business?</text>
+  <text x="222" y="685" class="body">Keeps notes within ±3 days, then ranks them by word match.</text>
+  <text x="222" y="704" class="tag-code">TF-IDF + cosine similarity · scikit-learn</text>
+  <line x1="680" y1="671" x2="720" y2="671" class="link"/>
+  <rect x="720" y="628" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="653" class="ex"><tspan class="ex-strong">[N-121]</tspan> Product B supply problem · 0.17</text>
+  <text x="738" y="676" class="ex"><tspan class="ex-strong">[N-119]</tspan> West logistics backlog · 0.14</text>
+  <text x="738" y="699" class="ex"><tspan class="ex-strong">[N-120]</tspan> Lower Retail footfall · 0.12</text>
+  <line x1="440" y1="714" x2="440" y2="740" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 5. JUDGE ============ -->
+  <rect x="200" y="744" width="480" height="86" rx="10" fill="#eaf2fd" stroke="#2a78d6" stroke-width="2"/>
+  <circle cx="226" cy="770" r="14" fill="#2a78d6"/><text x="226" y="775" class="num" text-anchor="middle">5</text>
+  <text x="250" y="776" class="step-title">Judge: how sure are we?</text>
+  <text x="222" y="801" class="body">0.4 × anomaly + 0.3 × concentration + 0.3 × evidence</text>
+  <text x="222" y="820" class="tag-code">High ≥ 0.70 · Medium ≥ 0.40 · Low (a score, not a probability)</text>
+  <line x1="680" y1="787" x2="720" y2="787" class="link"/>
+  <rect x="720" y="744" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="778" class="ex"><tspan class="ex-strong" font-size="16">Medium (0.67)</tspan></text>
+  <text x="738" y="804" class="ex">strong anomaly, but the change is spread over 3 causes</text>
+  <line x1="440" y1="830" x2="440" y2="856" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ FACTS ============ -->
+  <rect x="200" y="860" width="480" height="80" rx="10" fill="#ffffff" stroke="#2a78d6" stroke-width="2.5"/>
+  <text x="222" y="890" class="step-title">FACTS sheet: the only thing the LLM sees</text>
+  <text x="222" y="914" class="body">Every number already computed and formatted by code.</text>
+  <text x="222" y="932" class="tag-code">The LLM copies values; it never calculates them</text>
+  <line x1="680" y1="900" x2="720" y2="900" class="link"/>
+  <rect x="720" y="860" width="450" height="80" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="892" class="mono">actual "8.97M" · expected "12.31M" · "27.1%"</text>
+  <text x="738" y="916" class="mono">severity Critical · notes N-121, N-119, N-120</text>
+
+  <!-- ============ DIVIDER: code decides / LLM words ============ -->
+  <line x1="30" y1="970" x2="1170" y2="970" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="8 6"/>
+  <text x="30" y="960" class="divider-label" fill="#1d5fae">▲ CODE DECIDES</text>
+  <text x="30" y="990" class="divider-label" fill="#6a3fc0">▼ LLM WORDS IT,</text>
+  <text x="30" y="1006" class="divider-label" fill="#6a3fc0">   CODE CHECKS IT</text>
+  <line x1="440" y1="940" x2="440" y2="996" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 6. WRITER (LLM) ============ -->
+  <rect x="200" y="1000" width="480" height="86" rx="10" fill="#f3eefc" stroke="#7b4fd0" stroke-width="2"/>
+  <circle cx="226" cy="1026" r="14" fill="#7b4fd0"/><text x="226" y="1031" class="num" text-anchor="middle">6</text>
+  <text x="250" y="1032" class="step-title">Writer: local LLM tells the story</text>
+  <text x="222" y="1057" class="body">Qwen3 4B Instruct, running on the laptop through Ollama.</text>
+  <text x="222" y="1076" class="tag-llm">Only rewords FACTS. Never calculates, decides or picks a cause.</text>
+  <line x1="680" y1="1043" x2="720" y2="1043" class="link"/>
+  <rect x="720" y="1000" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="1034" class="ex">Plain-English story citing <tspan class="ex-strong">[N-121] [N-119] [N-120]</tspan></text>
+  <text x="738" y="1060" class="ex">about 100 s on a CPU-only laptop (prompt v4)</text>
+  <line x1="440" y1="1086" x2="440" y2="1112" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ 7. EDITOR (checks) ============ -->
+  <rect x="200" y="1116" width="480" height="86" rx="10" fill="#eaf6ee" stroke="#2e8b57" stroke-width="2"/>
+  <circle cx="226" cy="1142" r="14" fill="#2e8b57"/><text x="226" y="1147" class="num" text-anchor="middle">7</text>
+  <text x="250" y="1148" class="step-title">Editor: is the story true?</text>
+  <text x="222" y="1173" class="body">Every number must match FACTS (within 0.5%).</text>
+  <text x="222" y="1192" class="tag-check">Every [N-xxx] citation must be a note that was retrieved</text>
+  <line x1="680" y1="1159" x2="720" y2="1159" class="link"/>
+  <rect x="720" y="1116" width="450" height="86" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="1150" class="ex"><tspan class="ex-strong" fill="#23774a">✓</tspan> every number found in FACTS</text>
+  <text x="738" y="1176" class="ex"><tspan class="ex-strong" fill="#23774a">✓</tspan> every citation was retrieved → <tspan class="ex-strong">story accepted</tspan></text>
+
+  <!-- Branch -->
+  <line x1="440" y1="1202" x2="440" y2="1222" class="flow"/>
+  <line x1="315" y1="1222" x2="565" y2="1222" class="flow"/>
+  <line x1="315" y1="1222" x2="315" y2="1246" class="flow" marker-end="url(#arrow)"/>
+  <line x1="565" y1="1222" x2="565" y2="1246" class="flow" marker-end="url(#arrow)"/>
+  <text x="208" y="1240" class="tag-check">✓ all checks pass</text>
+  <text x="574" y="1240" class="body" font-weight="600" fill="#6b7280">✗ check fails</text>
+
+  <!-- Pass / fallback -->
+  <rect x="200" y="1250" width="230" height="66" rx="10" fill="#f3eefc" stroke="#7b4fd0" stroke-width="2"/>
+  <text x="315" y="1278" class="step-title" text-anchor="middle" font-size="15">LLM story shown</text>
+  <text x="315" y="1300" class="body" text-anchor="middle">numbers and citations verified</text>
+  <rect x="450" y="1250" width="230" height="66" rx="10" fill="#f3f4f6" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="565" y="1278" class="step-title" text-anchor="middle" font-size="15">Template story shown</text>
+  <text x="565" y="1300" class="body" text-anchor="middle">also if the LLM is off or too slow</text>
+  <line x1="680" y1="1283" x2="720" y2="1283" class="link"/>
+  <rect x="720" y="1250" width="450" height="66" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="1277" class="ex">Whole evaluation: <tspan class="ex-strong">23 / 23</tspan> LLM stories passed,</text>
+  <text x="738" y="1299" class="ex">0 fell back to the template. The reason is always shown.</text>
+
+  <!-- Converge -->
+  <line x1="315" y1="1316" x2="315" y2="1336" class="flow"/>
+  <line x1="565" y1="1316" x2="565" y2="1336" class="flow"/>
+  <line x1="315" y1="1336" x2="565" y2="1336" class="flow"/>
+  <line x1="440" y1="1336" x2="440" y2="1356" class="flow" marker-end="url(#arrow)"/>
+
+  <!-- ============ DASHBOARD ============ -->
+  <rect x="200" y="1360" width="480" height="80" rx="10" fill="#0f766e" stroke="#0b5d57" stroke-width="2"/>
+  <text x="222" y="1392" class="step-title white">Streamlit dashboard</text>
+  <text x="222" y="1418" class="body white">Charts · root cause · evidence · confidence · story</text>
+  <line x1="680" y1="1400" x2="720" y2="1400" class="link"/>
+  <rect x="720" y="1360" width="450" height="80" rx="10" fill="#fafafa" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="738" y="1394" class="mono">streamlit run app.py</text>
+  <text x="738" y="1418" class="ex">→ opens http://localhost:8501 in the browser</text>
+
+  <!-- ============ HOW I KNOW IT WORKS ============ -->
+  <text x="30" y="1482" class="colhead">HOW I KNOW IT WORKS: 2 YEARS OF SYNTHETIC DATA WITH 27 PLANTED ANOMALIES (AN ANSWER KEY)</text>
+  <rect x="30" y="1495" width="670" height="100" rx="10" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="50" y="1522" class="step-title" font-size="15">Evaluation (run_evaluation.py)</text>
+  <text x="50" y="1546" class="body">Detection: <tspan font-weight="700">25 / 27</tspan> found · <tspan font-weight="700">42</tspan> false alarms vs <tspan font-weight="700">69</tspan> for a naive "&gt;10% vs last week" rule</text>
+  <text x="50" y="1566" class="body">Root cause: <tspan font-weight="700">15 / 15</tspan> correct · Retrieval: right note ranked first <tspan font-weight="700">11 / 16</tspan></text>
+  <text x="50" y="1586" class="body">LLM: <tspan font-weight="700">23 / 23</tspan> stories passed the number and citation checks</text>
+  <rect x="720" y="1495" width="450" height="100" rx="10" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="740" y="1522" class="step-title" font-size="15">Testing</text>
+  <text x="740" y="1546" class="body"><tspan font-weight="700">89</tspan> pytest tests, the LLM mocked (no Ollama needed)</text>
+  <text x="740" y="1566" class="body">GitHub Actions CI runs them on every push</text>
+  <text x="740" y="1586" class="body">Dashboard tested headless with Streamlit AppTest</text>
+</svg>
